@@ -17,6 +17,8 @@ public class MailUtilLocal {
         props.setProperty("mail.transport.protocol", "smtp");
         props.setProperty("mail.smtp.host", (smtpHost != null && !smtpHost.isBlank()) ? smtpHost : "localhost");
         props.setProperty("mail.smtp.port", (smtpPort != null && !smtpPort.isBlank()) ? smtpPort : "25");
+        props.setProperty("mail.smtp.connectiontimeout", "10000");
+        props.setProperty("mail.smtp.timeout", "10000");
         Session session = Session.getInstance(props);
         session.setDebug(true);
 

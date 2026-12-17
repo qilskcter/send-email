@@ -57,12 +57,27 @@ public class EmailListServlet extends HttpServlet {
 
                         // send email to user
                         String to = email;
+                        String resendApiKey = System.getenv("RESEND_API_KEY");
+                        String resendSender = System.getenv("RESEND_SENDER_EMAIL");
                         String mailUser = System.getenv("MAIL_USERNAME");
                         String mailPassword = System.getenv("MAIL_PASSWORD");
-                        boolean useGmail = mailUser != null && !mailUser.isBlank()
+
+                        boolean useResend = resendApiKey != null && !resendApiKey.isBlank();
+                        boolean useGmail = !useResend
+                                && mailUser != null && !mailUser.isBlank()
                                 && mailPassword != null && !mailPassword.isBlank();
 
-                        String from = useGmail ? mailUser : "email_list@murach.com";
+                        String from;
+                        if (useResend) {
+                            from = (resendSender != null && !resendSender.isBlank())
+                                    ? resendSender.trim()
+                                    : "onboarding@resend.dev";
+                        } else if (useGmail) {
+                            from = mailUser.trim();
+                        } else {
+                            from = "email_list@murach.com";
+                        }
+
                         String subject = "Welcome to our email list";
                         String body = "Dear " + firstName + ",\n\n"
                                 + "Thanks for joining our email list. "
@@ -74,7 +89,9 @@ public class EmailListServlet extends HttpServlet {
                                 + "Mike Murach & Associates";
                         boolean isBodyHTML = false;
                         try {
-                            if (useGmail) {
+                            if (useResend) {
+                                MailUtilResend.sendMail(to, from, subject, body, isBodyHTML);
+                            } else if (useGmail) {
                                 MailUtilGmail.sendMail(to, from, subject, body, isBodyHTML);
                             } else {
                                 MailUtilLocal.sendMail(to, from, subject, body, isBodyHTML);

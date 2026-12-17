@@ -17,6 +17,8 @@ public class MailUtilGmail {
         props.setProperty("mail.smtps.port", "465");
         props.setProperty("mail.smtps.auth", "true");
         props.setProperty("mail.smtps.quitwait", "false");
+        props.setProperty("mail.smtps.connectiontimeout", "10000");
+        props.setProperty("mail.smtps.timeout", "10000");
         Session session = Session.getInstance(props);
         session.setDebug(true);
 
