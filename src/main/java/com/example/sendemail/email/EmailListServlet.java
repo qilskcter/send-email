@@ -57,18 +57,22 @@ public class EmailListServlet extends HttpServlet {
 
                         // send email to user
                         String to = email;
+                        String googleScriptUrl = System.getenv("GOOGLE_SCRIPT_URL");
                         String resendApiKey = System.getenv("RESEND_API_KEY");
                         String resendSender = System.getenv("RESEND_SENDER_EMAIL");
                         String mailUser = System.getenv("MAIL_USERNAME");
                         String mailPassword = System.getenv("MAIL_PASSWORD");
 
-                        boolean useResend = resendApiKey != null && !resendApiKey.isBlank();
-                        boolean useGmail = !useResend
+                        boolean useGoogleScript = googleScriptUrl != null && !googleScriptUrl.isBlank();
+                        boolean useResend = !useGoogleScript && resendApiKey != null && !resendApiKey.isBlank();
+                        boolean useGmail = !useGoogleScript && !useResend
                                 && mailUser != null && !mailUser.isBlank()
                                 && mailPassword != null && !mailPassword.isBlank();
 
                         String from;
-                        if (useResend) {
+                        if (useGoogleScript) {
+                            from = "email_list@murach.com";
+                        } else if (useResend) {
                             from = (resendSender != null && !resendSender.isBlank())
                                     ? resendSender.trim()
                                     : "onboarding@resend.dev";
@@ -89,7 +93,9 @@ public class EmailListServlet extends HttpServlet {
                                 + "Mike Murach & Associates";
                         boolean isBodyHTML = false;
                         try {
-                            if (useResend) {
+                            if (useGoogleScript) {
+                                MailUtilGoogleScript.sendMail(to, from, subject, body, isBodyHTML);
+                            } else if (useResend) {
                                 MailUtilResend.sendMail(to, from, subject, body, isBodyHTML);
                             } else if (useGmail) {
                                 MailUtilGmail.sendMail(to, from, subject, body, isBodyHTML);
